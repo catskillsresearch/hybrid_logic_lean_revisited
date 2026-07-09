@@ -1,6 +1,9 @@
 [![Lean 4](https://img.shields.io/github/actions/workflow/status/catskillsresearch/hybrid_logic_lean_revisited/build.yml?label=Lean%204)](https://github.com/catskillsresearch/hybrid_logic_lean_revisited/actions/workflows/build.yml)
+[![arXiv](https://img.shields.io/badge/arXiv-2606.19761-b31b1b.svg)](https://arxiv.org/abs/2606.19761)
 
 # hybrid_logic_lean_revisited
+
+Paper: [https://arxiv.org/abs/2606.19761](https://arxiv.org/abs/2606.19761)
 
 Completing the **completeness theorem** for Alex Oltean's Lean 4 formalization of the
 hybrid logic *L(∀)*.
