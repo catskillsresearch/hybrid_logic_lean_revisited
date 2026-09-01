@@ -6,8 +6,9 @@ hybrid logic:
     Original:  https://github.com/alexoltean61/hybrid_logic_lean
     This work: https://github.com/catskillsresearch/hybrid_logic_lean_revisited
 
-The code under Hybrid/ originates with Alex Oltean and follows
-Patrick Blackburn, "Hybrid Completeness", Logic Journal of the IGPL, 1998.
+The code under Hybrid/ originates with Alex Oltean and follows Patrick
+Blackburn and Miroslava Tzakova, "Hybrid Completeness", Logic Journal of the
+IGPL, 1998.
 That original work was published upstream without an explicit license; all
 rights to it remain with its author. It is included and modified here in good
 faith for non-commercial academic research, with attribution, and no rights

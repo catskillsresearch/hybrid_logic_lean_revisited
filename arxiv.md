@@ -14,7 +14,8 @@ universal binder ∀, and the box modality. (Machine-checked completeness for *b
 hybrid logic — nominals and satisfaction operators, without binders — was pioneered by
 Asta Halkjær From in Isabelle/HOL [Fro20].) We build directly on Alex Oltean's 2023 Lean 4
 formalization [Olt23]. Oltean mechanized the syntax, semantics, Hilbert-style proof
-system, and **soundness** following Blackburn's *Hybrid Completeness* (1998) [Bla98] and laid
+system, and **soundness** following Blackburn and Tzakova's *Hybrid Completeness*
+(1998) [Bla98] and laid
 out a clear route to completeness, but left the theorem itself unfinished. Finishing it
 requires manufacturing fresh names at two structurally different points of the proof,
 and our central finding is that **the two points call for two different tools**.
@@ -32,10 +33,11 @@ incomplete — an *existence-lemma* Henkin construction that draws each witness 
 predecessor's *own* witnessedness through a fresh *state variable* rather than a fresh
 nominal; we complete it with a data-carrying witness accumulator and a compactness
 argument. With both constructions in place the completeness theorem `Γ ⊨ φ → Γ ⊢ φ` is
-fully formalized: the development is `sorry`-free, and `#print axioms Completeness`
+fully formalized for nonempty nominal types: the development is `sorry`-free,
+and `#print axioms Completeness`
 reports only `propext`, `Classical.choice`, and `Quot.sound`. We also port the
-development from Oltean's original June-2023 Lean nightly to Lean v4.30.0 /
-mathlib v4.30.0.
+development from Oltean's original June-2023 Lean nightly to Lean v4.33.1 /
+mathlib v4.33.1.
 
 ---
 
@@ -166,17 +168,20 @@ that remained was to complete Oltean's construction, not to extend Mishra's to a
 does not reach.** That construction is now complete (§TL-fix): the accumulating witness
 family is re-typed to carry *data*, a finite-bounding (compactness) argument over
 `diamond_extension_consistent` proves the seed consistent, and `RegularLindenbaumLemma`
-delivers the witnessed successor MCS. With this last step in place **the entire completeness
-theorem is formalized with no remaining `sorry`/`admit`.**
+delivers the witnessed successor MCS. With this last step in place **the qualified
+completeness theorem for nonempty nominal types is formalized with no remaining
+`sorry`/`admit`.**
 
 ### 1.4 Contribution
 
 This paper:
 
-1. **Ports** Oltean's development to a current toolchain (Lean v4.30.0 / mathlib
-   v4.30.0), absorbing roughly two and a half years of mathlib API change.
-2. **Closes the completeness gap**, completing the witnessed extended Lindenbaum
-   lemma, the existence lemma for completed models, and the final completeness theorem.
+1. **Ports** Oltean's development to a current toolchain (Lean v4.33.1 / mathlib
+   v4.33.1), absorbing roughly three years of mathlib API change.
+2. **Closes the implemented completeness gap for nonempty nominal types**, completing
+   the witnessed extended Lindenbaum lemma, the existence lemma for completed models,
+   and the final qualified completeness theorem. Oltean's placeholder omitted this
+   hypothesis; the exact statement difference is disclosed rather than elided.
 3. **Clarifies the design space** for the freshness mechanism that the completeness
    proof hinges on, and documents the encoding choice that makes the formal proofs go
    through cleanly.
@@ -452,8 +457,8 @@ rows are not buried under **F**'s open conservativity substeps.
 
 ### 1.6 Goal and major steps
 
-**Goal.** Produce a fully `sorry`-free Lean 4 proof (under Lean v4.30.0 / mathlib
-v4.30.0) of the **completeness theorem** for *L(∀)* — `(Γ ⊨ φ) → (Γ ⊢ φ)` — finishing
+**Goal.** Produce a fully `sorry`-free Lean 4 proof (under Lean v4.33.1 / mathlib
+v4.33.1) of the **completeness theorem** for *L(∀)* — `(Γ ⊨ φ) → (Γ ⊢ φ)` — finishing
 the construction Oltean left open. Soundness, syntax, semantics, and most scaffolding
 already exist; the gap is the Henkin-style completeness argument and the "freshness"
 machinery it depends on.
@@ -606,7 +611,7 @@ work here was to finish it — now done.
 
 ## 2. Background: the logic *L(∀)*
 
-*(Condensed; full definitions follow Blackburn 1998 and Oltean's thesis.)*
+*(Condensed; full definitions follow Blackburn–Tzakova 1998 and Oltean's thesis.)*
 
 **Signature.** A hybrid signature is a triple ⟨PROP, SVAR, NOM⟩ of denumerable sets of
 propositional symbols, state variables, and nominals.
@@ -715,8 +720,8 @@ choice determines how painful the surrounding lemmas are.
 
 ## 6. The Lean 4 development
 
-The development is **17 modules, ≈7,245 lines** of Lean 4, pinned to **Lean v4.30.0 /
-mathlib v4.30.0**. The complete source is inlined in Appendix A; per-declaration status
+The development is **17 modules, ≈7,245 lines** of Lean 4, pinned to **Lean v4.33.1 /
+mathlib v4.33.1**. The complete source is inlined in Appendix A; per-declaration status
 is tabulated in §9. In `Hybrid.lean` import order the modules group into four layers:
 
 - **Syntax and substitution.** `Util`, `Form` (formulas, `Form.depth`), `Tautology`
@@ -784,7 +789,7 @@ argument in `succ_seed_consistent` needs. No new mathematics — a `Prop`-to-dat
 representation change.
 
 **Porting.** Oltean's development targeted a June-2023 Lean nightly; we pin to Lean
-v4.30.0 / mathlib v4.30.0. The bulk of the porting effort was mathlib API churn —
+v4.33.1 / mathlib v4.33.1. The bulk of the porting effort was mathlib API churn —
 shifted `simp` normal forms, renamed lemmas, and changed implicit-argument counts in the
 `List` API — rather than mathematical change. The single largest item was re-fitting the
 completed-model truth lemma (`truth_bttm`/`prop`/`nom`/`svar`/`impl`/`ex` and the new
@@ -836,22 +841,22 @@ while **F** awaits `pf_extended` ← for **I** only).
 | Step | Deliverable | Status |
 | --- | --- | --- |
 | **A** | **Get the whole library compiling** (per module) | **Pass** |
-| A · `Util.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Form.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Tautology.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Substitutions.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Proof.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Truth.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `ListUtils.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `ProofUtils.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Soundness.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `RenameBound.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `FormCountable.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Lindenbaum.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `LanguageExtension.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `ExistenceLemma.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `CompletedModel.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
-| A · `Completeness.lean` | Port to Lean v4.30.0 / mathlib v4.30.0 | Pass |
+| A · `Util.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Form.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Tautology.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Substitutions.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Proof.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Truth.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `ListUtils.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `ProofUtils.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Soundness.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `RenameBound.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `FormCountable.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Lindenbaum.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `LanguageExtension.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `ExistenceLemma.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `CompletedModel.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
+| A · `Completeness.lean` | Port to Lean v4.33.1 / mathlib v4.33.1 | Pass |
 | **B** | **Propositional-tautology holes** | **Pass** |
 | B · `Tautology` (×13) | `hs_taut`, `neg_intro`, `conj_intro`, `conj_intro_hs`, `iff_intro`, `iff_elim_l`, `iff_elim_r`, `iff_rw`, `iff_imp`, `disj_intro_l`, `disj_intro_r`, `disj_elim`, `mp_help` | Pass |
 | B · `ProofUtils.iff_subst` | Tautology `(φ⟷ψ)⟶(ψ⟷χ)⟶(φ⟷χ)` | Pass |
@@ -944,7 +949,8 @@ while **F** awaits `pf_extended` ← for **I** only).
   which this work directly builds; in particular the *existence-lemma* direction for the
   witnessed ◇-successor (`l313`/`l313'`, fresh-variable Henkin witnessing) is the correct
   approach for the truth lemma's modal case and is the route we complete (see §TL-fix).
-- **Patrick Blackburn** — *Hybrid Completeness* (1998), the mathematical source.
+- **Patrick Blackburn and Miroslava Tzakova** — *Hybrid Completeness* (1998),
+  the mathematical source.
 - **Bud Mishra** — for suggesting the disjoint-sum (`N ⊕ ℕ`) structural-freshness Henkin
   construction, which is the decisive tool for the **root** extended Lindenbaum lemma
   (witnessing an infinite consistent set). It does not, and is not meant to, address the
@@ -963,8 +969,8 @@ an accountability that automated systems cannot bear.
 We gratefully acknowledge assistance from the following tools:
 
 - **Cursor** ([Cur25]): agent-assisted editing in the Cursor IDE. These agents helped
-  port Oltean's Lean 4 development from its original 2023 nightly to Lean v4.30.0 /
-  mathlib v4.30.0, repair mathlib API churn, suggest proof and refactoring strategies,
+  port Oltean's Lean 4 development from its original 2023 nightly to Lean v4.33.1 /
+  mathlib v4.33.1, repair mathlib API churn, suggest proof and refactoring strategies,
   debug `lake` and type-class errors, and draft the narrative in this document.
   Generated Lean was treated as provisional until it compiled under the pinned
   toolchain; no result was accepted on the basis of an LLM's assertion alone.
@@ -1010,7 +1016,7 @@ The ported development with the completed completeness proof [CR26] is at
 
 ## References
 
-- **[Bla98]** P. Blackburn. *Hybrid Completeness*. Logic Journal of the IGPL,
+- **[Bla98]** P. Blackburn and M. Tzakova. *Hybrid Completeness*. Logic Journal of the IGPL,
   6(4):625–650, 1998.
 - **[BRV01]** P. Blackburn, M. de Rijke, Y. Venema. *Modal Logic*. Cambridge University
   Press, 2001.

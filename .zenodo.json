@@ -1,0 +1,45 @@
+{
+  "title": "Completing Hybrid Logic L(∀) in Lean 4",
+  "upload_type": "software",
+  "access_right": "open",
+  "language": "eng",
+  "version": "0.1.0",
+  "description": "Lean 4.33.1 continuation of Alex Oltean's hybrid_logic_lean formalization. This project closes the unfinished Henkin, Lindenbaum, witnessed-successor, truth-lemma, and strong-completeness construction for hybrid logic L(∀), with an explicit nonempty-nominal hypothesis.",
+  "creators": [
+    {
+      "name": "Ericson, Lars Warren",
+      "affiliation": "Catskills Research Company",
+      "orcid": "0000-0001-8299-9361"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "mathlib",
+    "hybrid logic",
+    "modal logic",
+    "completeness theorem",
+    "formal verification"
+  ],
+  "license": "Apache-2.0",
+  "notes": "Continues Alex Oltean's unlicensed upstream code with attribution; see NOTICE and PROVENANCE.md. New separable work is Apache-2.0.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/catskillsresearch/hybrid_logic_lean_revisited",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/alexoltean61/hybrid_logic_lean",
+      "relation": "isDerivedFrom",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "2606.19761",
+      "relation": "isSupplementTo",
+      "scheme": "arxiv",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

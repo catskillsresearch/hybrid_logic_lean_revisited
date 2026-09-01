@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "Completing Hybrid Logic L(∀) in Lean 4"
+message: "If you use this completed formalization, cite this repository and Alex Oltean's original project."
+type: software
+authors:
+  - family-names: Ericson
+    given-names: Lars Warren
+    affiliation: Catskills Research Company
+    orcid: "https://orcid.org/0000-0001-8299-9361"
+abstract: >-
+  A Lean 4 continuation of Alex Oltean's hybrid_logic_lean formalization.
+  The project ports Oltean's syntax, semantics, proof system, soundness, and
+  completeness scaffolding to Lean 4.33.1 and closes the previously unfinished
+  Henkin, Lindenbaum, witnessed-successor, truth-lemma, and strong-completeness
+  proofs for hybrid logic L(∀), with the completed theorem explicitly assuming
+  a nonempty nominal type.
+keywords:
+  - Lean 4
+  - hybrid logic
+  - modal logic
+  - completeness theorem
+  - formal verification
+repository-code: "https://github.com/catskillsresearch/hybrid_logic_lean_revisited"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-09-01
+preferred-citation:
+  type: software
+  title: "Completing Hybrid Logic L(∀) in Lean 4"
+  authors:
+    - family-names: Ericson
+      given-names: Lars Warren
+  year: 2026
+  version: 0.1.0
+  url: "https://github.com/catskillsresearch/hybrid_logic_lean_revisited"
+  notes: "Continuation of https://github.com/alexoltean61/hybrid_logic_lean."

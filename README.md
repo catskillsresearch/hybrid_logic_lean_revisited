@@ -5,21 +5,22 @@
 
 Paper: [https://arxiv.org/abs/2606.19761](https://arxiv.org/abs/2606.19761)
 
-Completing the **completeness theorem** for Alex Oltean's Lean 4 formalization of the
-hybrid logic *L(∀)*.
+Completing the **completeness theorem for nonempty nominal types** in Alex
+Oltean's Lean 4 formalization of the hybrid logic *L(∀)*.
 
 This repository starts from Alex Oltean's
 [`hybrid_logic_lean`](https://github.com/alexoltean61/hybrid_logic_lean) (archived),
-ports it to **Lean v4.30.0 / mathlib v4.30.0**, and closes the completeness gap that
+ports it to **Lean v4.33.1 / mathlib v4.33.1**, and closes the completeness gap that
 his BA thesis (`oltean_thesis.pdf`) left open. The mathematics follows Patrick
-Blackburn's *"Hybrid Completeness"* (1998), included as `blackburn1998.pdf`.
+Blackburn and Miroslava Tzakova's *"Hybrid Completeness"* (1998), included as
+`blackburn1998.pdf`.
 
 The article-length narrative, background, motivation, related work, and the discussion
 of the completeness proof and its freshness mechanism live in **[`arxiv.md`](arxiv.md)**.
 
 ## Building
 
-Requires **Lean v4.30.0** and **mathlib v4.30.0** (pinned in `lean-toolchain` and
+Requires **Lean v4.33.1** and **mathlib v4.33.1** (pinned in `lean-toolchain` and
 `lake-manifest.json`).
 
 ```bash
@@ -28,13 +29,41 @@ lake build
 
 ## Status
 
-- Build environment ported to Lean v4.30.0 / mathlib v4.30.0.
+- Build environment ported to Lean v4.33.1 / mathlib v4.33.1.
 - Base modules ported and compiling.
-- Completeness proof: in progress (see `arxiv.md` for the approach).
+- Completeness proof: complete and sorry-free.
+
+## Palomar
+
+`Challenge.lean` states the strong completeness result
+`CompletenessTheorem`; `Solution.lean` imports its proof from
+`Hybrid/Completeness.lean`. `comparator.json` defines the compared surface and
+`formalization.yaml` records scope, attribution, and source alignment.
+
+```bash
+bash scripts/palomar_preflight.sh --mechanical-only
+# Full mechanical and editorial audit:
+bash scripts/palomar_preflight.sh
+```
+
+The Palomar claim is specifically that this repository closes the implemented
+completeness construction, for nonempty nominal types, left unfinished in Alex Oltean's
+[`hybrid_logic_lean`](https://github.com/alexoltean61/hybrid_logic_lean).
+It does not reattribute Oltean's syntax, semantics, proof system, soundness
+theorem, or original completeness scaffolding. The checked-out original has
+41 active hole-bearing declarations across nine modules; completing them and
+migrating the project required substantial supporting edits while retaining
+the same core module architecture.
+
+Oltean's final placeholder did not state the `N.Nonempty` hypothesis. The
+completed proof exposes that hypothesis explicitly; this qualification is
+recorded in `formalization.yaml`, `PROVENANCE.md`, and the detailed
+[`UPSTREAM_GAP_AUDIT.md`](UPSTREAM_GAP_AUDIT.md).
 
 ## Attribution
 
-Builds on **Alex Oltean**'s original formalization; mathematics from **Blackburn 1998**;
+Builds on **Alex Oltean**'s original formalization; mathematics from
+**Blackburn–Tzakova 1998**;
 the disjoint-sum (`N ⊕ ℕ`) Henkin construction was suggested by **Bud Mishra**. See
 `arxiv.md` (Acknowledgments) and `NOTICE` for details.
 

@@ -241,9 +241,14 @@ theorem sat_odd_noms {φ : Form TotalSet} : ((M,s,g) ⊨ φ) ↔ ((M.odd_noms,s,
         omega
       simp [odd_nom, Model.odd_noms, h]
   | impl φ ψ ih1 ih2 =>
-      rw [odd_impl, Sat, Sat, ih1, ih2]
+      rw [odd_impl]
+      change (Sat M s g φ → Sat M s g ψ) ↔
+        (Sat M.odd_noms s g φ.odd_noms → Sat M.odd_noms s g ψ.odd_noms)
+      rw [ih1, ih2]
   | box φ ih =>
-      rw [odd_box, Sat, Sat]
+      rw [odd_box]
+      change (∀ s', M.R s s' → Sat M s' g φ) ↔
+        (∀ s', M.R s s' → Sat M.odd_noms s' g φ.odd_noms)
       apply Iff.intro
       . intro h1 s' h2
         rw [←@ih s' g]
@@ -252,7 +257,9 @@ theorem sat_odd_noms {φ : Form TotalSet} : ((M,s,g) ⊨ φ) ↔ ((M.odd_noms,s,
         rw [@ih s' g]
         exact h1 s' h2
   | bind x φ ih =>
-      rw [odd_bind, Sat, Sat]
+      rw [odd_bind]
+      change (∀ g', is_variant g' g x → Sat M s g' φ) ↔
+        (∀ g', is_variant g' g x → Sat M.odd_noms s g' φ.odd_noms)
       apply Iff.intro
       . intro h1 g' h2
         rw [←@ih s g']
@@ -270,9 +277,14 @@ theorem sat_odd_noms' {φ : Form TotalSet} : ((M,s,g) ⊨ φ.odd_noms) ↔ ((M.o
         rw [NOM_eq, Subtype.ext_iff]; rfl
       simp [odd_nom, Model.odd_noms, Model.odd_noms_inv, h]
   | impl φ ψ ih1 ih2 =>
-      rw [odd_impl, Sat, Sat, ih1, ih2]
+      rw [odd_impl]
+      change (Sat M s g φ.odd_noms → Sat M s g ψ.odd_noms) ↔
+        (Sat M.odd_noms_inv s g φ → Sat M.odd_noms_inv s g ψ)
+      rw [ih1, ih2]
   | box φ ih =>
-      rw [odd_box, Sat, Sat]
+      rw [odd_box]
+      change (∀ s', M.R s s' → Sat M s' g φ.odd_noms) ↔
+        (∀ s', M.R s s' → Sat M.odd_noms_inv s' g φ)
       apply Iff.intro
       . intro h1 s' h2
         rw [←@ih s' g]
@@ -281,7 +293,9 @@ theorem sat_odd_noms' {φ : Form TotalSet} : ((M,s,g) ⊨ φ.odd_noms) ↔ ((M.o
         rw [@ih s' g]
         exact h1 s' h2
   | bind x φ ih =>
-      rw [odd_bind, Sat, Sat]
+      rw [odd_bind]
+      change (∀ g', is_variant g' g x → Sat M s g' φ.odd_noms) ↔
+        (∀ g', is_variant g' g x → Sat M.odd_noms_inv s g' φ)
       apply Iff.intro
       . intro h1 g' h2
         rw [←@ih s g']

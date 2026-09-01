@@ -1,0 +1,161 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Completing Hybrid Logic L(∀) in Lean 4"
+  description: >-
+    A Lean 4 / mathlib continuation of Alex Oltean's hybrid_logic_lean
+    formalization of hybrid logic L(∀). Oltean formalized syntax, Kripke
+    semantics, a Hilbert proof system, and soundness, but left completeness
+    and supporting Henkin/Lindenbaum constructions unfinished. This project
+    ports that development to Lean 4.33.1 and closes those proof holes for
+    nonempty nominal types, culminating in CompletenessTheorem: semantic
+    consequence implies derivability under the explicit N.Nonempty hypothesis.
+    Original project: https://github.com/alexoltean61/hybrid_logic_lean
+  authors:
+    - "Lars Warren Ericson"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Lars Warren Ericson"
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: [cs.LO, math.LO]
+  msc2020: ["03B45", "03B70"]
+
+status:
+  scope: >-
+    One compared theorem records strong completeness for L(∀). The original
+    syntax, semantics, proof system, and soundness are attributed to Alex
+    Oltean's hybrid_logic_lean. The revisited project ports that code and
+    discharges 41 active original sorry/admit declarations across nine modules,
+    including the extended Lindenbaum construction, witnessed-successor
+    existence construction, language conservativity, and final completeness
+    result for nonempty nominal types. The original final hole stated
+    completeness without that hypothesis; the completed construction exposes
+    N.Nonempty explicitly, so the Palomar claim is this qualified theorem.
+    The repositories retain the same 16-module core architecture,
+    though migration and proof completion required substantial supporting
+    edits rather than only replacing the final hole.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "CompletenessTheorem"
+      file: "Hybrid/Completeness.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies:
+        - "Blackburn–Tzakova 1998"
+        - "Oltean hybrid_logic_lean"
+
+fidelity:
+  divergences: >-
+    CompletenessTheorem is a propositional wrapper around the proof-producing
+    noncomputable definition Completeness. The wrapper uses Nonempty
+    (Γ ⊢ φ) because derivability is represented by a Type-valued derivation,
+    while preserving the mathematical statement Γ ⊨ φ implies Γ ⊢ φ.
+    The proof repairs and extends Oltean's existing architecture rather than
+    claiming an independent re-formalization from scratch.
+
+sources:
+  - title: "hybrid_logic_lean"
+    authors: ["Alex Oltean"]
+    type: "software"
+    id: "https://github.com/alexoltean61/hybrid_logic_lean"
+    relationship: other
+    author_endorsement: not-consulted
+    note: >-
+      Upstream Lean formalization providing the syntax, semantics, proof
+      system, soundness, and incomplete completeness scaffolding. This
+      repository was compared against commit
+      5ce7b680763fd7fed1404f294478757bb52dea18 and closes its remaining
+      implemented completeness holes subject to the disclosed N.Nonempty
+      qualification.
+
+  - title: "Hybrid Completeness"
+    authors: ["Patrick Blackburn", "Miroslava Tzakova"]
+    type: "article"
+    id: "https://doi.org/10.1093/jigpal/6.4.625"
+    location: "Logic Journal of the IGPL 6(4):625–650, 1998"
+    relationship: formalizes
+    note: "Mathematical source for the hybrid-logic completeness construction."
+
+  - title: "Finishing Oltean's Completeness Proof in Lean 4 for Hybrid Logic L(∀)"
+    authors: ["Lars Warren Ericson"]
+    type: "article"
+    id: "https://arxiv.org/abs/2606.19761"
+    relationship: other
+    author_endorsement: participated
+    note: "Narrative account of the completed formalization."
+
+  - title: "An Isabelle/HOL Framework for Synthetic Completeness Proofs"
+    authors: ["Asta Halkjær From"]
+    type: "article"
+    location: "Certified Programs and Proofs (CPP), 2025"
+    relationship: background
+    note: >-
+      Related proof-assistant framework for synthetic completeness. The
+      present work instead completes Oltean's existing Lean-specific
+      Blackburn–Tzakova construction.
+
+  - title: "Synthetic Completeness for a Terminating Seligman-Style Tableau System"
+    authors: ["Asta Halkjær From"]
+    type: "article"
+    location: "TYPES 2020, LIPIcs"
+    relationship: background
+    note: >-
+      Earlier Isabelle/HOL completeness formalization for a basic hybrid-logic
+      proof system without the L(∀) binder treated here.
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - "Cursor GPT-5.6 Sol"
+      framework: "Cursor"
+      role: >-
+        Lean migration, proof repair and completion, Palomar packaging,
+        verification, and documentation assistance under author direction.
+    - method: manual
+      models: []
+      role: >-
+        The author selected the formalization goals, directed the work,
+        reviewed the results, and takes responsibility for the artifact.
+
+review:
+  status: self-assessed
+  reviewers:
+    - "Lars Warren Ericson"
+  notes: "No external formal review has been performed."
+
+known_gaps:
+  - >-
+    The nominal parameter N is assumed nonempty by the final completeness
+    theorem, matching the completed construction.
+  - >-
+    The original upstream repository did not publish an explicit license;
+    NOTICE and PROVENANCE.md preserve that limitation and attribution.
+
+limitations:
+  - >-
+    Challenge.lean contains deliberate proof holes for Comparator.
+    Solution.lean imports the sorry-free Hybrid proof development.
+  - >-
+    This work claims completion and migration of Oltean's formalization, not
+    authorship of its inherited syntax, semantics, proof system, soundness,
+    or initial completeness architecture.
+
+alignment:
+  namespace: ""
+  statements:
+    - source: "Strong completeness Γ ⊨ φ → Γ ⊢ φ (arxiv.md, §§1.2 and 8)"
+      lean: "CompletenessTheorem"
+      module: "Challenge (statement), Solution / Hybrid.Completeness (proof)"
+      status: proved
+      note: >-
+        Propositional Palomar wrapper around Completeness; closes the final
+        completeness hole in Alex Oltean's hybrid_logic_lean.

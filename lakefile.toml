@@ -1,7 +1,7 @@
-name = "hybrid_logic_lean"
+name = "hybrid_logic_lean_revisited"
 version = "0.1.0"
 keywords = ["logic", "hybrid-logic", "modal-logic"]
-defaultTargets = ["Hybrid"]
+defaultTargets = ["Hybrid", "Challenge", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -10,8 +10,14 @@ relaxedAutoImplicit = true
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.30.0"
+rev = "v4.33.1"
 
 [[lean_lib]]
 name = "Hybrid"
 globs = ["Hybrid", "Hybrid.+"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

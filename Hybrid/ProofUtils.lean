@@ -294,8 +294,6 @@ def generalize_constants {φ : Form N} {x : SVAR} (i : NOM N) (h : x ≥ φ.new_
         simp only [nom_subst_svar, occurs] at h ⊢
         apply necess; apply ih; assumption
     | @mp φ ψ _ _ ih1 ih2  =>
-        simp only [occurs, Bool.or_eq_false_eq_eq_false_and_eq_false, not_and,
-          Bool.not_eq_false] at ih1
         -- show ψ[y // i] for some y that does not
         --    occur in either φ or ψ
         -- generalize, get  all y, ψ[y // i]

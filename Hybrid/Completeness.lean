@@ -107,3 +107,11 @@ noncomputable def Completeness (hN : N.Nonempty) :
   unfold cons_sat_statement
   intro Γ h
   exact cons_sat Γ hN h
+
+/-- Propositional statement of the completed strong completeness theorem.
+This wrapper exposes the proof-producing `Completeness` definition as a theorem
+suitable for Palomar comparison. -/
+theorem CompletenessTheorem (hN : N.Nonempty) :
+    ∀ (Γ : Set (Form N)) (φ : Form N), Γ ⊨ φ → Nonempty (Γ ⊢ φ) := by
+  intro Γ φ h
+  exact ⟨Completeness hN Γ φ h⟩

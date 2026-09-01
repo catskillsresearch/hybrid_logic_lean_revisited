@@ -28,8 +28,16 @@ theorem total_inj' {φ ψ : Form N} : φ.total = ψ.total → φ = ψ := by
       | bind u b => simp [Form.total, -implication_disjunction];
                     try (intro; simp only [*, true_and]; apply ih)
       | _     => simp  [Form.total]
-  | _    => cases ψ <;> simp [Form.total, NOM_eq, -implication_disjunction] <;>
-                        (intros; apply Subtype.eq; assumption)
+  | nom i =>
+      cases ψ with
+      | nom j =>
+          simp only [Form.total, Form.nom.injEq]
+          intro h
+          apply NOM_eq.mpr
+          apply Subtype.ext
+          exact congrArg (fun k : NOM TotalSet => (k.letter : ℕ)) h
+      | _ => simp [Form.total]
+  | bttm | prop _ | svar _ => cases ψ <;> simp [Form.total, -implication_disjunction]
 
 lemma total_inj {N : Set ℕ} : (@Form.total N).Injective := by
   unfold Function.Injective

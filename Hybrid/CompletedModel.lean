@@ -278,34 +278,35 @@ lemma subsingleton_i : ∀ {Θ : Set (Form TotalSet)} {R : Set (Form TotalSet) �
     repeat assumption
 
 lemma wit_subsingleton_valuation {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnessed Θ) (i : NOM TotalSet) : ((WitnessedModel mcs wit).Vₙ i).Subsingleton := by
-  rw [WitnessedModel]
-  apply subsingleton_valuation
-  assumption
+  exact subsingleton_valuation i mcs
 
 lemma wit_subsingleton_i {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnessed Θ) (x : SVAR) : ((WitnessedI mcs wit) x).Subsingleton := by
-  rw [WitnessedI]
-  apply subsingleton_i
-  assumption
+  exact subsingleton_i x mcs
 
 lemma completed_singleton_valuation {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnessed Θ) (i : NOM TotalSet) : ∃ Γ : Set (Form TotalSet), (CompletedModel mcs wit).Vₙ i = {Γ} := by
-  simp only [CompletedModel]
-  split
-  . next h =>
-      have ⟨Γ, hΓ⟩ := Set.nonempty_iff_ne_empty.mpr h
-      exists Γ
-      apply (Set.subsingleton_iff_singleton hΓ).mp
-      apply wit_subsingleton_valuation
-  . exact ⟨_, rfl⟩
+  change ∃ Γ, (if (Θ.GeneratedSubmodel witnessed).Vₙ i ≠ ∅
+    then (Θ.GeneratedSubmodel witnessed).Vₙ i
+    else Set.singleton (Set.singleton (Form.bttm : Form TotalSet))) = {Γ}
+  by_cases h : (Θ.GeneratedSubmodel witnessed).Vₙ i ≠ ∅
+  . simp only [if_pos h]
+    have ⟨Γ, hΓ⟩ := Set.nonempty_iff_ne_empty.mpr h
+    exists Γ
+    apply (Set.subsingleton_iff_singleton hΓ).mp
+    exact subsingleton_valuation i mcs
+  . simp only [if_neg h]
+    exact ⟨_, rfl⟩
 
 lemma completed_singleton_i {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnessed Θ) (x : SVAR) : ∃ Γ : Set (Form TotalSet), (CompletedI mcs wit) x = {Γ} := by
-  simp only [CompletedI]
-  split
-  . next h =>
-      have ⟨Γ, hΓ⟩ := Set.nonempty_iff_ne_empty.mpr h
-      exists Γ
-      apply (Set.subsingleton_iff_singleton hΓ).mp
-      apply wit_subsingleton_i
-  . exact ⟨_, rfl⟩
+  change ∃ Γ, (if Θ.GeneratedSubI witnessed x ≠ ∅
+    then Θ.GeneratedSubI witnessed x else {{Form.bttm}}) = {Γ}
+  by_cases h : Θ.GeneratedSubI witnessed x ≠ ∅
+  . simp only [if_pos h]
+    have ⟨Γ, hΓ⟩ := Set.nonempty_iff_ne_empty.mpr h
+    exists Γ
+    apply (Set.subsingleton_iff_singleton hΓ).mp
+    exact subsingleton_i x mcs
+  . simp only [if_neg h]
+    exact ⟨_, rfl⟩
 
 def Set.MCS_in (Γ : Set (Form TotalSet)) {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnessed Θ) : Prop := ∃ n, path (WitnessedModel mcs wit).R Θ Γ n
 
@@ -354,20 +355,28 @@ def Set.is_dummy (Γ : Set (Form TotalSet)) {Θ : Set (Form TotalSet)} (mcs : MC
 theorem choose_subtype {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnessed Θ)  : ((completed_singleton_valuation mcs wit i).choose.MCS_in mcs wit) ∨ (completed_singleton_valuation mcs wit i).choose.is_dummy mcs wit := by
   apply choice_intro (λ Γ => (Set.MCS_in Γ mcs wit) ∨ (Set.is_dummy Γ mcs wit))
   intro Γ h
-  simp [CompletedModel, WitnessedModel, Set.GeneratedSubmodel] at h
-  split at h
-  . next c =>
-      apply Or.inr
-      apply And.intro
-      . apply Or.inl
-        exists i
-        simp [CompletedModel, WitnessedModel, Set.GeneratedSubmodel, c]
-        apply Eq.refl
-      . exact (Set.singleton_eq_singleton_iff.mp h).symm
-  . apply Or.inl
-    have Γ_mem : Γ ∈ {Γ | (∃ n, path (restrict_by witnessed Canonical.R) Θ Γ n) ∧ Γ ∈ Canonical.Vₙ i} := by
-      rw [h]; exact Set.mem_singleton _
-    simp only [Set.mem_setOf_eq] at Γ_mem
+  change (if (Θ.GeneratedSubmodel witnessed).Vₙ i ≠ ∅
+    then (Θ.GeneratedSubmodel witnessed).Vₙ i
+    else Set.singleton (Set.singleton (Form.bttm : Form TotalSet))) = {Γ} at h
+  by_cases c : (Θ.GeneratedSubmodel witnessed).Vₙ i = ∅
+  . simp only [c, ne_eq, not_true_eq_false, if_false] at h
+    apply Or.inr
+    apply And.intro
+    . apply Or.inl
+      exists i
+      change (if (Θ.GeneratedSubmodel witnessed).Vₙ i ≠ ∅
+        then (Θ.GeneratedSubmodel witnessed).Vₙ i
+        else Set.singleton (Set.singleton (Form.bttm : Form TotalSet))) =
+          Set.singleton (Set.singleton (Form.bttm : Form TotalSet))
+      simp only [c, ne_eq, not_true_eq_false, if_false]
+      exact rfl
+    . exact (Set.singleton_eq_singleton_iff.mp h).symm
+  . simp only [if_pos c] at h
+    apply Or.inl
+    have Γ_mem : Γ ∈ (Θ.GeneratedSubmodel witnessed).Vₙ i := by
+      rw [h]
+      exact Set.mem_singleton Γ
+    change (∃ n, path (restrict_by witnessed Canonical.R) Θ Γ n) ∧ Γ ∈ Canonical.Vₙ i at Γ_mem
     have ⟨⟨n, pth⟩, _⟩ := Γ_mem
     simp [Set.MCS_in, WitnessedModel]
     exists n
@@ -377,21 +386,24 @@ theorem choose_subtype {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnesse
 theorem choose_subtype' {Θ : Set (Form TotalSet)} (mcs : MCS Θ) (wit : witnessed Θ) : ((completed_singleton_i mcs wit i).choose.MCS_in mcs wit) ∨ (completed_singleton_i mcs wit i).choose.is_dummy mcs wit := by
   apply choice_intro (λ Γ => (Set.MCS_in Γ mcs wit) ∨ (Set.is_dummy Γ mcs wit))
   intro Γ h
-  simp [CompletedI, WitnessedI, Set.GeneratedSubI] at h
-  split at h
-  . next c =>
-      apply Or.inr
-      apply And.intro
-      . apply Or.inr
-        exists i
-        simp [CompletedI, WitnessedI, Set.GeneratedSubI, c]
-        apply Eq.refl
-      . apply Eq.symm
-        simp at h
-        exact h
-  . apply Or.inl
-    have Γ_mem : Γ ∈ {Γ | (∃ n, path (restrict_by witnessed Canonical.R) Θ Γ n) ∧ Γ ∈ CanonicalI i} := by simp [h]
-    simp at Γ_mem
+  change (if Θ.GeneratedSubI witnessed i ≠ ∅
+    then Θ.GeneratedSubI witnessed i else {{Form.bttm}}) = {Γ} at h
+  by_cases c : Θ.GeneratedSubI witnessed i = ∅
+  . simp only [c, ne_eq, not_true_eq_false, if_false] at h
+    apply Or.inr
+    apply And.intro
+    . apply Or.inr
+      exists i
+      change (if Θ.GeneratedSubI witnessed i ≠ ∅
+        then Θ.GeneratedSubI witnessed i else {{Form.bttm}}) = {{Form.bttm}}
+      simp [c]
+    . exact (Set.singleton_eq_singleton_iff.mp h).symm
+  . simp only [if_pos c] at h
+    apply Or.inl
+    have Γ_mem : Γ ∈ Θ.GeneratedSubI witnessed i := by
+      rw [h]
+      exact Set.mem_singleton Γ
+    change (∃ n, path (restrict_by witnessed Canonical.R) Θ Γ n) ∧ Γ ∈ CanonicalI i at Γ_mem
     have ⟨⟨n, pth⟩, _⟩ := Γ_mem
     simp [Set.MCS_in, WitnessedModel]
     exists n
@@ -479,33 +491,45 @@ lemma truth_nom_help : ∀ {Θ : Set (Form TotalSet)} {i : NOM TotalSet}, (mcs :
         exists n
         exact submodel_canonical_path Θ witnessed wit h_in
       . exact ⟨D_mcs, h⟩
-    split at eta_eq
-    . next fls =>
-        exfalso
-        rw [fls] at delta_mem
-        exact (Set.mem_empty_iff_false Δ).mp delta_mem
-    . have eta_mem : Η ∈ (Θ.GeneratedSubmodel witnessed).Vₙ i := by
-        rw [eta_eq]; exact Set.mem_singleton _
+    change (if (Θ.GeneratedSubmodel witnessed).Vₙ i ≠ ∅
+      then (Θ.GeneratedSubmodel witnessed).Vₙ i
+      else Set.singleton (Set.singleton (Form.bttm : Form TotalSet))) = {Η} at eta_eq
+    by_cases fls : (Θ.GeneratedSubmodel witnessed).Vₙ i = ∅
+    . exfalso
+      rw [fls] at delta_mem
+      exact delta_mem
+    . have hη : (Θ.GeneratedSubmodel witnessed).Vₙ i = {Η} := by
+        simpa only [if_pos fls] using eta_eq
+      have eta_mem : Η ∈ (Θ.GeneratedSubmodel witnessed).Vₙ i := by
+        rw [hη]
+        exact Set.mem_singleton Η
       apply subsingleton_valuation i mcs
       exact eta_mem
       exact delta_mem
   . intro h
     rw [←h] at h_in D_mcs ⊢
     clear h
-    apply choice_intro (λ Γ : Set (Form TotalSet) => ↑i ∈ Γ)
-    intro Η eta_eq
-    split at eta_eq
-    . next fls =>
-        exfalso
-        apply D_mcs.left
-        apply choice_intro (λ Γ => Γ ⊢ ⊥)
-        intro _ a
-        simp only [fls, if_pos] at a
-        apply Proof.Γ_premise
-        rw [← Set.singleton_eq_singleton_iff.mp a]
-        exact Set.mem_singleton _
-    . have eta_mem : Η ∈ (Θ.GeneratedSubmodel witnessed).Vₙ i := by
-        rw [eta_eq]; exact Set.mem_singleton _
+    let Η := (completed_singleton_valuation mcs wit i).choose
+    change ↑i ∈ Η
+    change MCS Η at D_mcs
+    have eta_eq : (CompletedModel mcs wit).Vₙ i = {Η} :=
+      (completed_singleton_valuation mcs wit i).choose_spec
+    change (if (Θ.GeneratedSubmodel witnessed).Vₙ i ≠ ∅
+      then (Θ.GeneratedSubmodel witnessed).Vₙ i
+      else Set.singleton (Set.singleton (Form.bttm : Form TotalSet))) = {Η} at eta_eq
+    by_cases fls : (Θ.GeneratedSubmodel witnessed).Vₙ i = ∅
+    . simp only [fls, ne_eq, not_true_eq_false, if_false] at eta_eq
+      have hη : Set.singleton (Form.bttm : Form TotalSet) = Η :=
+        Set.singleton_injective eta_eq
+      exfalso
+      apply D_mcs.left
+      apply Proof.Γ_premise
+      exact hη ▸ Set.mem_singleton Form.bttm
+    . have hη : (Θ.GeneratedSubmodel witnessed).Vₙ i = {Η} := by
+        simpa only [if_pos fls] using eta_eq
+      have eta_mem : Η ∈ (Θ.GeneratedSubmodel witnessed).Vₙ i := by
+        rw [hη]
+        exact Set.mem_singleton Η
       simp [Set.GeneratedSubmodel, Canonical] at eta_mem
       exact eta_mem.left.right
 
@@ -524,32 +548,45 @@ lemma truth_svar_help : ∀ {Θ : Set (Form TotalSet)} {i : SVAR}, (mcs : MCS Θ
         exists n
         exact submodel_canonical_path Θ witnessed wit h_in
       . simp [CanonicalI, h, D_mcs]
-    split at eta_eq
-    . next fls =>
-        exfalso
-        rw [←@not_not ((Θ.GeneratedSubI witnessed i) = ∅), ←Ne,
-          ←Set.nonempty_iff_ne_empty, Set.nonempty_def, not_exists] at fls
-        apply fls Δ
-        exact delta_mem
-    . have eta_mem : Η ∈ Θ.GeneratedSubI witnessed i := by simp [eta_eq]
+    change (if Θ.GeneratedSubI witnessed i ≠ ∅
+      then Θ.GeneratedSubI witnessed i
+      else Set.singleton (Set.singleton (Form.bttm : Form TotalSet))) = {Η} at eta_eq
+    by_cases fls : Θ.GeneratedSubI witnessed i = ∅
+    . exfalso
+      rw [fls] at delta_mem
+      exact delta_mem
+    . have hη : Θ.GeneratedSubI witnessed i = {Η} := by
+        simpa only [if_pos fls] using eta_eq
+      have eta_mem : Η ∈ Θ.GeneratedSubI witnessed i := by
+        rw [hη]
+        exact Set.mem_singleton Η
       apply subsingleton_i i mcs
       exact eta_mem
       exact delta_mem
   . intro h
     rw [←h] at h_in D_mcs ⊢
     clear h
-    apply choice_intro (λ Γ : Set (Form TotalSet) => ↑i ∈ Γ)
-    intro Η eta_eq
-    split at eta_eq
-    . next fls =>
-        exfalso
-        apply D_mcs.left
-        apply choice_intro (λ Γ => Γ ⊢ ⊥)
-        intro _ a
-        simp [fls, Set.eq_singleton_iff_unique_mem] at a
-        apply Proof.Γ_premise
-        exact a.left.left
-    . have eta_mem : Η ∈ Θ.GeneratedSubI witnessed i := by simp [eta_eq]
+    let Η := (completed_singleton_i mcs wit i).choose
+    change ↑i ∈ Η
+    change MCS Η at D_mcs
+    have eta_eq : (CompletedI mcs wit) i = {Η} :=
+      (completed_singleton_i mcs wit i).choose_spec
+    change (if Θ.GeneratedSubI witnessed i ≠ ∅
+      then Θ.GeneratedSubI witnessed i
+      else Set.singleton (Set.singleton (Form.bttm : Form TotalSet))) = {Η} at eta_eq
+    by_cases fls : Θ.GeneratedSubI witnessed i = ∅
+    . simp only [fls, ne_eq, not_true_eq_false, if_false] at eta_eq
+      have hη : Set.singleton (Form.bttm : Form TotalSet) = Η :=
+        Set.singleton_injective eta_eq
+      exfalso
+      apply D_mcs.left
+      apply Proof.Γ_premise
+      exact hη ▸ Set.mem_singleton Form.bttm
+    . have hη : Θ.GeneratedSubI witnessed i = {Η} := by
+        simpa only [if_pos fls] using eta_eq
+      have eta_mem : Η ∈ Θ.GeneratedSubI witnessed i := by
+        rw [hη]
+        exact Set.mem_singleton Η
       simp [Set.GeneratedSubI, CanonicalI] at eta_mem
       exact eta_mem.right.right
 
@@ -566,10 +603,7 @@ lemma truth_nom : ∀ {Θ : Set (Form TotalSet)} {i : NOM TotalSet}, (mcs : MCS 
   . simp only [coe, Sat]
     intro h
     apply (truth_nom_help mcs wit h_in).mpr
-    rw [Subtype.coe_eq_iff]
-    exists (Or.inl h_in)
-    apply Eq.symm
-    exact h
+    exact (congrArg Subtype.val h).symm
 
 lemma truth_svar : ∀ {Θ : Set (Form TotalSet)} {i : SVAR}, (mcs : MCS Θ) → (wit : witnessed Θ) → (statement i mcs wit) := by
   intro Θ i mcs wit Δ h_in
@@ -584,10 +618,7 @@ lemma truth_svar : ∀ {Θ : Set (Form TotalSet)} {i : SVAR}, (mcs : MCS Θ) →
   . simp only [coe, Sat]
     intro h
     apply (truth_svar_help mcs wit h_in).mpr
-    rw [Subtype.coe_eq_iff]
-    exists (Or.inl h_in)
-    apply Eq.symm
-    exact h
+    exact (congrArg Subtype.val h).symm
 
 lemma truth_impl : ∀ {Θ : Set (Form TotalSet)}, (mcs : MCS Θ) → (wit : witnessed Θ) → (statement φ mcs wit) → (statement ψ mcs wit) → statement (φ ⟶ ψ) mcs wit := by
   intro Θ mcs wit ih_φ ih_ψ Δ h_in

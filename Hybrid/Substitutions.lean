@@ -671,20 +671,18 @@ section Nominals
     induction m generalizing ψ with
     | zero => rfl
     | succ k ih =>
-        conv_lhs => rw [iterate_pos, iterate_pos.loop]
-        conv_rhs => rw [iterate_pos, iterate_pos.loop]
-        rw [nom_subst_diamond]
-        simpa using ih
+        change nom_subst_nom (◇ iterate_pos k ψ) new old =
+          ◇ iterate_pos k (nom_subst_nom ψ new old)
+        rw [nom_subst_diamond, ih]
 
   theorem nom_subst_iterate_nec {ψ : Form N} {new old : NOM N} {n : ℕ} :
       nom_subst_nom (iterate_nec n ψ) new old = iterate_nec n (nom_subst_nom ψ new old) := by
     induction n generalizing ψ with
     | zero => rfl
     | succ k ih =>
-        conv_lhs => rw [iterate_nec, iterate_nec.loop]
-        conv_rhs => rw [iterate_nec, iterate_nec.loop]
-        rw [nom_subst_box]
-        simpa using ih
+        change nom_subst_nom (□ iterate_nec k ψ) new old =
+          □ iterate_nec k (nom_subst_nom ψ new old)
+        rw [nom_subst_box, ih]
 
   lemma nom_subst_conj_svar {φ : Form N} {new old : NOM N} (v : SVAR) :
       nom_subst_nom (v ⋀ φ) new old = v ⋀ nom_subst_nom φ new old := by
@@ -700,10 +698,9 @@ section Nominals
     induction m generalizing φ with
     | zero => simp [iterate_pos, iterate_pos.loop, Form.conj, Form.neg, Form.impl, nom_subst_nom]
     | succ k ih =>
-        conv_lhs => rw [iterate_pos, iterate_pos.loop]
-        conv_rhs => rw [iterate_pos, iterate_pos.loop]
-        rw [nom_subst_diamond]
-        simpa using ih
+        change nom_subst_nom (◇ iterate_pos k (v ⋀ φ)) new old =
+          ◇ iterate_pos k (v ⋀ nom_subst_nom φ new old)
+        rw [nom_subst_diamond, ih]
 
   lemma nom_subst_iterate_nec_svar {φ : Form N} {new old : NOM N} (n : ℕ) (v : SVAR) :
       nom_subst_nom (iterate_nec n (v ⟶ φ)) new old =
@@ -711,10 +708,9 @@ section Nominals
     induction n generalizing φ with
     | zero => simp [iterate_nec, iterate_nec.loop, Form.impl, nom_subst_nom]
     | succ k ih =>
-        conv_lhs => rw [iterate_nec, iterate_nec.loop]
-        conv_rhs => rw [iterate_nec, iterate_nec.loop]
-        rw [nom_subst_box]
-        simpa using ih
+        change nom_subst_nom (□ iterate_nec k (v ⟶ φ)) new old =
+          □ iterate_nec k (v ⟶ nom_subst_nom φ new old)
+        rw [nom_subst_box, ih]
 
   theorem nom_subst_ax_nom {φ : Form N} {v : SVAR} {m n : ℕ} {new old : NOM N} :
       (all v, (iterate_pos m (v ⋀ φ) ⟶ iterate_nec n (v ⟶ φ)))[new // old] =
