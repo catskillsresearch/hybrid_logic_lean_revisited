@@ -51,8 +51,8 @@ minutes wall time per run.
 
 Before running full preflight on a submission candidate, confirm:
 
-1. **Research interest** — compared theorems are Scott 1964 headline results
-   (plus any separately labelled reconstructions), not incidental lemmas.
+1. **Research interest** — compared theorems are the advertised hybrid-logic
+   completeness result, not incidental lemmas.
 2. **Definition pinning** — every material symbol in each compared theorem type
    is either primitive, defined concretely in Challenge.lean, or listed in
    `comparator.json` → `definition_names` with a precise semantic type and
