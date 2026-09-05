@@ -42,12 +42,10 @@ inductive Form (N : Set ℕ) where
 deriving DecidableEq, Repr
 
 /-- Semantic consequence in Oltean's Kripke semantics. -/
-def Entails {N : Set ℕ} (Γ : Set (Form N)) (φ : Form N) : Prop := by
-  sorry
+def Entails {N : Set ℕ} (Γ : Set (Form N)) (φ : Form N) : Prop := sorry
 
 /-- Derivability from a set in Oltean's Hilbert system. -/
-def SyntacticConsequence {N : Set ℕ} (Γ : Set (Form N)) (φ : Form N) : Type := by
-  sorry
+def SyntacticConsequence {N : Set ℕ} (Γ : Set (Form N)) (φ : Form N) : Type := sorry
 
 /-- Strong completeness for hybrid logic `L(∀)`. -/
 theorem CompletenessTheorem {N : Set ℕ} (hN : N.Nonempty) :
